@@ -520,6 +520,10 @@
     if (natural === true) notifyEnd();
     document.getElementById('timerView').textContent = '완료';
     document.getElementById('sentenceCard').style.display = 'block';
+    // 1.0.4: 10분이 끝나면 문장 카드 아래에 시간표를 다시 보여 준다. 문장을 안 남기면 시간표가 계속 숨겨져
+    // 방을 만든 사람 화면에서 내 방이 안 보이던 문제.
+    focusMode(false);
+    renderSlots();
     document.getElementById('sentenceCard').scrollIntoView({ behavior:'smooth' });
     document.getElementById('sentInput').focus();
   }
@@ -567,7 +571,10 @@
           clearTimeout(failT);
           presence.ready = true; presence.failed = false;
           document.getElementById('soloModeHint').style.display = 'none';
-          if (!state.endAt) document.getElementById('openRoomBtn').style.display = 'block';
+          // 1.0.4: 방 열기 버튼은 시간표가 보일 때만 띄운다(시간표가 숨겨진 채 버튼만 뜨지 않게)
+          if (!state.endAt && document.getElementById('slotBox').style.display !== 'none'){
+            document.getElementById('openRoomBtn').style.display = 'block';
+          }
           // 1.0.3: 연결이 끊겼다 다시 붙으면 서버가 내 이름을 지운다. 세션 중이면 이름을 다시 올린다.
           if (presence.wantTrack) retrackReading();
           renderPresence(); renderSlots();
